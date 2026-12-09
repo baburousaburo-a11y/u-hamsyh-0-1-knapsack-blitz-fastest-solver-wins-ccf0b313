@@ -453,20 +453,29 @@ def _pareto_frontier(items, W):
 
 
 def _default_paths():
-    """Resolve /input/<id>.in -> /output/<id>.out for the grader run.
+    """Resolve <input>/<id>.in -> <output>/<id>.out for the grader run.
 
-    /input holds exactly one file.  Its stem (the name without the final
-    extension) becomes the output file's stem, with a .out suffix, in
-    /output.
+    The harness tells the process driver where the staging directories
+    live through MAKEFUN_INPUT_DIR and MAKEFUN_OUTPUT_DIR (the process
+    driver does not mount them at the literal paths); in a container
+    (docker/k8s, including the server grader) those variables are
+    exactly "/input" and "/output", so the literal paths are kept as
+    the fallback when the variables are unset.
+
+    The input directory holds exactly one file.  Its stem (the name
+    without the final extension) becomes the output file's stem, with
+    a .out suffix, in the output directory.
     """
-    names = sorted(os.listdir("/input"))
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    names = sorted(os.listdir(in_dir))
     in_name = names[0]
-    in_path = "/input/" + in_name
+    in_path = in_dir + "/" + in_name
     if "." in in_name:
         stem = in_name[: in_name.rindex(".")]
     else:
         stem = in_name
-    out_path = "/output/" + stem + ".out"
+    out_path = out_dir + "/" + stem + ".out"
     return in_path, out_path
 
 
